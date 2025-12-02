@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <title>ปฏิบัติการที่ 1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ฟอนต์น่ารัก ๆ สำหรับตัวเว็บ + หน้าสุดท้าย -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fbe7ff, #f7d7f5, #e3d7ff);
+      font-family: "Kanit", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #3b2b4a;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      padding: 20px;
+    }
+
+    .card {
+      background: #ffffffcc;
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      padding: 24px 22px 26px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .card.hidden {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .card.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .header-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #4b345d;
+      margin-bottom: 6px;
+    }
+
+    .header-sub {
+      font-size: 0.9rem;
+      color: #7b688f;
+    }
+
+    .emoji-row {
+      text-align: center;
+      margin: 10px 0 18px;
+      font-size: 1.5rem;
+    }
+
+    .info-block {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      background: #fdf4ff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      border: 1px solid #f3d0ff;
+      margin-bottom: 18px;
+    }
+
+    .info-line-label {
+      font-weight: 600;
+      color: #5b3f72;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      outline: none;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 8px 20px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      background: linear-gradient(135deg, #ff8ad4, #ff9ee2);
+      color: #ffffff;
+      box-shadow: 0 8px 15px rgba(255, 140, 213, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(255, 140, 213, 0.4);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 6px 12px rgba(255, 140, 213, 0.25);
+      opacity: 0.95;
+    }
+
+    /* หน้า 2 */
+    .label {
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+      color: #564066;
+    }
+
+    .input-group {
+      margin: 10px 0 10px;
+    }
+
+    input[type="date"],
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #d7c2ff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: #4b345d;
+      background-color: #fefbff;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="date"]:focus,
+    input[type="text"]:focus {
+      border-color: #b490ff;
+      box-shadow: 0 0 0 3px rgba(180, 144, 255, 0.18);
+    }
+
+    .helper-text {
+      font-size: 0.8rem;
+      color: #a38bc4;
+      margin-top: 2px;
+    }
+
+    .error-text {
+      font-size: 0.8rem;
+      color: #d13b5a;
+      margin-top: 4px;
+      display: none;
+    }
+
+    .error-text.show {
+      display: block;
+    }
+
+    /* หน้า 3 – กราฟ XY แบบ plot จุด */
+    .graph-card {
+      text-align: center;
+    }
+
+    .graph-wrapper {
+      margin-top: 10px;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 18px;
+      background: #faf5ff;
+      border: 1px solid #e0c9ff;
+    }
+
+    #cake-graph {
+      width: 100%;
+      max-width: 460px;
+      border-radius: 14px;
+      border: 1px solid #e4d1ff;
+      background: #ffffff;
+    }
+
+    .equation-block {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      text-align: left;
+      color: #5b3f72;
+      background: #fef6ff;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1px dashed #e2b7ff;
+    }
+
+    .equation-title {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #4b315e;
+    }
+
+    .equation-line {
+      margin-left: 10px;
+      margin-bottom: 2px;
+    }
+
+    .graph-caption {
+      font-size: 0.85rem;
+      margin-top: 6px;
+      color: #7d6e93;
+    }
+
+    /* หน้า 4 – ข้อความ HBD เซอร์ไพรส์ */
+    .final-card {
+      text-align: center;
+      background: radial-gradient(circle at top, #ffe3f4 0, #ffffff 45%, #f6ebff 100%);
+    }
+
+    .final-title {
+      font-family: "Mali", cursive;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #ff4f9d;
+      margin-bottom: 8px;
+    }
+
+    .final-sub {
+      font-size: 0.9rem;
+      color: #7f668e;
+      margin-bottom: 16px;
+    }
+
+    .final-emoji-top {
+      font-size: 1.9rem;
+      margin-bottom: 6px;
+    }
+
+    .final-message {
+      font-family: "Mali", cursive;
+      font-size: 1rem;
+      line-height: 1.9;
+      color: #4a315e;
+      background: #fff6ff;
+      border-radius: 20px;
+      padding: 14px 16px;
+      border: 1px dashed #f4b5ff;
+      margin-bottom: 14px;
+      text-align: left;
+      white-space: pre-line;
+    }
+
+    .final-footer {
+      font-size: 0.85rem;
+      color: #9371b4;
+      margin-top: 4px;
+    }
+
+    .final-emoji-bottom {
+      font-size: 1.6rem;
+      margin-top: 8px;
+    }
+
+    .date-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f3e4ff;
+      font-size: 0.82rem;
+      color: #6b4a8b;
+      margin-bottom: 10px;
+    }
+
+    .date-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #ff8ad4;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 20px 16px 22px;
+        border-radius: 20px;
+      }
+
+      .header-title {
+        font-size: 1.15rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- หน้า 1: หน้าเหมือนส่งอาจารย์ -->
+    <div id="page-1" class="card active">
+      <div class="header">
+        <div class="header-title">
+          ปฏิบัติการที่ 1 การสร้างสรรค์เว็บเบื้องต้น
+        </div>
+        <div class="header-sub">
+          ในงานวิจัยในเชิงวิทยาศาสตร์ในเชิงการทดลอง
+        </div>
+      </div>
+
+      <div class="emoji-row">
+        💟 🥨 🌻 🌷 🪻
+      </div>
+
+      <div class="info-block">
+        <div><span class="info-line-label">รหัสนักศึกษา:</span> 6802004-4</div>
+        <div><span class="info-line-label">เสนออาจารย์:</span> ผ.ศร.ดร ดารารัตน์ มาญ่า</div>
+        <div><span class="info-line-label">รายวิชา:</span> SC704203 Basic coding for Sci</div>
+      </div>
+
+      <div style="font-size: 0.9rem; color:#7d6e93; text-align:center;">
+        ปฏิบัติการนี้เป็นการทดลองออกแบบเว็บเบื้องต้น<br />
+        เพื่อแสดงผลข้อมูลเชิงทดลองผ่านกราฟในระบบพิกัด XY 💟
+      </div>
+
+      <div class="btn-row">
+        <button id="to-page-2">ต่อไป ➜</button>
+      </div>
+    </div>
+
+    <!-- หน้า 2: กรอกชื่อ + วัน/เดือน/ปี (ค.ศ.) -->
+    <div id="page-2" class="card hidden">
+      <div class="header">
+        <div class="header-title">
+          ส่วนที่ 1: การเตรียมชุดข้อมูลทดลอง
+        </div>
+        <div class="header-sub">
+          กรุณากรอกข้อมูลตัวอย่างของผู้เข้าร่วมการทดลอง
+        </div>
+      </div>
+
+      <div class="emoji-row">
+        💟 🌻 🌷 🪻 🥨
+      </div>
+
+      <div class="input-group">
+        <label class="label" for="name-input">
+          ชื่อ (สำหรับระบุในผลการทดลอง)
+        </label>
+        <input type="text" id="name-input" placeholder="เช่น: P'View, Mint, First ฯลฯ" />
+        <div id="name-error" class="error-text">
+          กรุณากรอกชื่อก่อนนะ ถึงจะไปต่อได้น้า 💟
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label class="label" for="birthday-input">
+          วัน / เดือน / ปี (ค.ศ.) ของผู้เข้าร่วม (ใช้รูปแบบ YYYY-MM-DD)
+        </label>
+        <input type="date" id="birthday-input" />
+        <div class="helper-text">
+          ตัวอย่าง: 2003-09-15 (ปีเป็น ค.ศ. นะคับ)
+        </div>
+        <div id="error-text" class="error-text">
+          กรุณากรอกวัน / เดือน / ปี ให้ครบก่อนนะ 💟
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="to-page-3">ต่อไป ➜</button>
+      </div>
+    </div>
+
+    <!-- หน้า 3: กราฟ XY แบบ plot จุด -->
+    <div id="page-3" class="card hidden graph-card">
+      <div class="header">
+        <div class="header-title">
+          ส่วนที่ 2: การแสดงผลข้อมูลในระบบพิกัด XY
+        </div>
+        <div class="header-sub">
+          ตัวอย่างการ Plot จุดข้อมูลจำลองในเชิงการทดลอง
+        </div>
+      </div>
+
+      <div class="emoji-row">
+        💟 🎂 🍰 🌻 🌷 🪻 🧁
+      </div>
+
+      <div class="graph-wrapper">
+        <canvas id="cake-graph" width="460" height="260"></canvas>
+
+        <div class="graph-caption">
+          จุดข้อมูลแสดงการกระจายตัวของชุดข้อมูลจำลองในระนาบ XY
+        </div>
+
+        <div class="equation-block">
+          <div class="equation-title">ตัวอย่างความสัมพันธ์ของจุดข้อมูลจำลอง</div>
+          <div class="equation-line">
+            • ชุดข้อมูล A (ฐานกราฟ):  -2 ≤ x ≤ 2,  0 ≤ y ≤ 2
+          </div>
+          <div class="equation-line">
+            • ชุดข้อมูล B (ส่วนโค้งด้านบน):  x² + (y - 3)² = 1,  -1 ≤ x ≤ 1
+          </div>
+          <div class="equation-line">
+            • ชุดข้อมูล C (เส้นตั้งฉาก):  x = 0,  2 ≤ y ≤ 3.4
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:0.9rem; color:#7d6e93; text-align:center; margin-top:4px;">
+        เมื่อพิจารณารูปแบบการกระจายตัวของข้อมูลเสร็จแล้ว<br />
+        สามารถกดไปยังหน้าสรุปผลการทดลองได้
+      </div>
+
+      <div class="btn-row">
+        <button id="to-page-4">ไปหน้าสรุปผล ➜</button>
+      </div>
+    </div>
+
+    <!-- หน้า 4: หน้าสุดท้าย เซอร์ไพรส์ HBD -->
+    <div id="page-4" class="card final-card hidden">
+      <div class="final-emoji-top">
+        💟 🎂 🍰 🌻 🌷 🪻 🥨 🧁
+      </div>
+
+      <div class="final-title">
+        Happy Birthday to <span id="name-target">you</span> 🎂
+      </div>
+      <div class="final-sub">
+        ผลการทดลองสรุปได้ว่า... วันนี้คือวันพิเศษของคุณจริง ๆ 💌
+      </div>
+
+      <div id="date-chip" class="date-chip" style="display:none;">
+        <span class="date-dot"></span>
+        <span id="birthday-text"></span>
+      </div>
+
+      <div class="final-message" id="final-message">
+      </div>
+
+      <div class="final-footer">
+        ขอให้ทุกวันต่อจากนี้เต็มไปด้วยสิ่งดี ๆ สำหรับคุณนะ 💟
+      </div>
+
+      <div class="final-emoji-bottom">
+        💟 🎂 🍰 🌻 🌷 🪻 🥨 🧁
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const page1 = document.getElementById("page-1");
+    const page2 = document.getElementById("page-2");
+    const page3 = document.getElementById("page-3");
+    const page4 = document.getElementById("page-4");
+
+    const toPage2Btn = document.getElementById("to-page-2");
+    const toPage3Btn = document.getElementById("to-page-3");
+    const toPage4Btn = document.getElementById("to-page-4");
+
+    const nameInput = document.getElementById("name-input");
+    const nameError = document.getElementById("name-error");
+
+    const birthdayInput = document.getElementById("birthday-input");
+    const errorText = document.getElementById("error-text");
+    const birthdayText = document.getElementById("birthday-text");
+    const dateChip = document.getElementById("date-chip");
+
+    const nameTarget = document.getElementById("name-target");
+    const finalMessage = document.getElementById("final-message");
+
+    const cakeCanvas = document.getElementById("cake-graph");
+    const ctx = cakeCanvas.getContext("2d");
+
+    let storedName = "";
+    let storedDateFormatted = "";
+
+    function showPage(pageNumber) {
+      const pages = [page1, page2, page3, page4];
+      pages.forEach((p, index) => {
+        const num = index + 1;
+        if (num === pageNumber) {
+          p.classList.add("active");
+          p.classList.remove("hidden");
+        } else {
+          p.classList.remove("active");
+          p.classList.add("hidden");
+        }
+      });
+    }
+
+    toPage2Btn.addEventListener("click", () => {
+      showPage(2);
+    });
+
+    toPage3Btn.addEventListener("click", () => {
+      const nameVal = nameInput.value.trim();
+      const dateVal = birthdayInput.value.trim();
+      let hasError = false;
+
+      if (!nameVal) {
+        nameError.classList.add("show");
+        hasError = true;
+      } else {
+        nameError.classList.remove("show");
+      }
+
+      if (!dateVal) {
+        errorText.classList.add("show");
+        hasError = true;
+      } else {
+        errorText.classList.remove("show");
+      }
+
+      if (hasError) return;
+
+      storedName = nameVal;
+
+      // แปลงวันที่ไว้ใช้หน้า HBD
+      try {
+        const dateObj = new Date(dateVal);
+        if (!isNaN(dateObj.getTime())) {
+          storedDateFormatted = dateObj.toLocaleDateString("th-TH", {
+            day: "2-digit",
+            month: "long",
+            year: "numeric"
+          });
+          birthdayText.textContent = `ข้อมูลวันสำคัญที่บันทึกไว้: ${storedDateFormatted}`;
+          dateChip.style.display = "inline-flex";
+        }
+      } catch (e) {
+        storedDateFormatted = "";
+        dateChip.style.display = "none";
+      }
+
+      showPage(3);
+    });
+
+    toPage4Btn.addEventListener("click", () => {
+      if (storedName) {
+        nameTarget.textContent = storedName;
+      } else {
+        nameTarget.textContent = "you";
+      }
+
+      const nameForText = storedName || "คุณ";
+
+      finalMessage.textContent =
+`เอ้าวันนี้กลายเป็นวันพิเศษของ ${nameForText} แบบเนียน ๆ เลย HBD nakabb 💟  
+
+ขอให้เป็นปีที่มีความสุขมากๆ นะ ทุกอย่างเป็นไปตามที่หวัง  
+คิดอะไรขอให้สมหวังทุกอย่าง  
+
+กินข้าวให้อร่อยในทุกวัน มีแต่พลังงานดีๆ เข้ามาในทุกวัน  
+พลังงานลบๆ ให้ออกไปให้พ้นเลยน้า  
+
+ให้มีความรักดีๆ มีความสุขในชีวิต  
+ประดุจไพ่ The Sun ที่สดใส อบอุ่น และเต็มไปด้วยแสงสว่าง 🌻  
+
+การเรียนก็ปัง งานก็ปัง  
+ให้มีความน่ารักสดใสเรื่อยๆ ยิ้มเยอะๆ สดใสๆ  
+ในแบบของ ${nameForText} เสมอ 🌷🪻`;
+
+      showPage(4);
+    });
+
+    // ====== วาดกราฟจุด (scatter) บน Canvas ======
+    function drawCakeGraphAsPoints() {
+      const w = cakeCanvas.width;
+      const h = cakeCanvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // พื้นหลัง
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+
+      // ระบบแกน XY
+      const originX = w / 2;    // x = 0
+      const originY = h * 0.75; // y = 0
+      const scale = 40;         // 1 หน่วย = 40 px
+
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#d4c4ff";
+
+      // แกน X
+      ctx.beginPath();
+      ctx.moveTo(10, originY);
+      ctx.lineTo(w - 10, originY);
+      ctx.stroke();
+
+      // แกน Y
+      ctx.beginPath();
+      ctx.moveTo(originX, 10);
+      ctx.lineTo(originX, h - 10);
+      ctx.stroke();
+
+      const toCanvas = (x, y) => {
+        return {
+          x: originX + x * scale,
+          y: originY - y * scale
+        };
+      };
+
+      const points = [];
+
+      // ชุดข้อมูล A: เส้นรอบสี่เหลี่ยม -2 ≤ x ≤ 2, 0 ≤ y ≤ 2
+      for (let x = -2; x <= 2.001; x += 0.15) {
+        points.push({ x, y: 0 });
+        points.push({ x, y: 2 });
+      }
+      for (let y = 0; y <= 2.001; y += 0.15) {
+        points.push({ x: -2, y });
+        points.push({ x: 2, y });
+      }
+
+      // ชุดข้อมูล B: ส่วนโค้งด้านบน x² + (y - 3)² = 1 (ครึ่งบน)
+      for (let x = -1; x <= 1.001; x += 0.05) {
+        const y = 3 + Math.sqrt(Math.max(0, 1 - x * x));
+        points.push({ x, y });
+      }
+
+      // ชุดข้อมูล C: เส้นตั้ง x = 0, 2 ≤ y ≤ 3.4
+      for (let y = 2; y <= 3.4; y += 0.12) {
+        points.push({ x: 0, y });
+      }
+
+      // เปลวไฟ (กลุ่มจุดเล็ก ๆ ด้านบน)
+      for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 10) {
+        const r = 0.12;
+        const x = 0 + r * Math.cos(angle);
+        const y = 3.7 + r * Math.sin(angle) * 1.4;
+        points.push({ x, y });
+      }
+
+      // วาดจุดข้อมูล
+      ctx.fillStyle = "#ff6fa8";
+      points.forEach(pt => {
+        const c = toCanvas(pt.x, pt.y);
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // แสดงชื่อแกนเล็กน้อยให้ดูจริงจัง
+      ctx.fillStyle = "#7d6e93";
+      ctx.font = "12px Kanit, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("X", w - 14, originY - 6);
+      ctx.textAlign = "center";
+      ctx.fillText("Y", originX + 10, 18);
+    }
+
+    drawCakeGraphAsPoints();
+  </script>
+</body>
+</html>
